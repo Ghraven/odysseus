@@ -1,5 +1,7 @@
 """Tests for the readiness / integrity self-check (src/readiness.py)."""
 
+from datetime import datetime, timezone
+
 from src.readiness import check_readiness
 
 
@@ -16,6 +18,10 @@ def test_readiness_reports_core_subsystems():
     assert checks["database"]["ok"] is True, checks["database"]
     assert checks["data_dir"]["ok"] is True, checks["data_dir"]
     assert result["ready"] is True, result
+
+    timestamp = datetime.fromisoformat(result["timestamp"])
+    assert timestamp.tzinfo is not None
+    assert timestamp.utcoffset() == timezone.utc.utcoffset(timestamp)
 
 
 def test_local_first_check_is_informational_never_fatal():
